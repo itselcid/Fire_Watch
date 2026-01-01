@@ -1,0 +1,13 @@
+.env
+*.pdf
+*.md
+*.erd
+*.tldr
+*.pyc
+.venv/
+
+# Virtual environments
+venv/
+env/
+
+.vscode/
