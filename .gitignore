@@ -6,7 +6,7 @@
 *.pyc
 *txt
 .venv/
-
+.vscode
 venv/
 env/
 .env
