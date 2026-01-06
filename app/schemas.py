@@ -1,6 +1,8 @@
 from datetime import datetime
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import true
+from typing import Literal
+
 
 class incident_base(BaseModel):
     service_name: str
@@ -10,9 +12,15 @@ class incident_base(BaseModel):
 class incident_create(incident_base):
     pass
 
+class user_response(BaseModel):
+    username : str
+    email : EmailStr
+
 class incident_response(incident_base):
     id: int
+    owner_id : int | None
     created_at: datetime
+    owner: user_response
     
     class Config:
         orm_mode = true
@@ -27,10 +35,12 @@ class user_create(BaseModel):
     email : EmailStr
     password : str
 
-class user_response(BaseModel):
-    username : str
-    email : EmailStr
+
 
 class user_login(BaseModel):
-    email : EmailStr
+    email : EmailStr 
     password : str
+
+class ack(BaseModel):
+    incident_id:int
+    dir:Literal[0,1]

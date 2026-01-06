@@ -1,9 +1,9 @@
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from fastapi import FastAPI, status, HTTPException, Depends , APIRouter
+from fastapi import status, HTTPException, Depends , APIRouter
 from .. import models, schemas,security 
-from ..database import engine, Base, get_db
+from ..database import  get_db
 from . import auth
 
 router = APIRouter(

@@ -1,7 +1,7 @@
 
-import email
-from sqlalchemy import TIMESTAMP, Column, Integer, String, text, true
+from sqlalchemy import TIMESTAMP, Column, ForeignKey, Integer, String, text, true
 from .database import Base
+from sqlalchemy.orm import relationship
 
 
 
@@ -12,7 +12,9 @@ class Incident(Base):
     service_name = Column(String, nullable=False )
     description = Column(String, nullable=False )
     severity = Column(String , nullable=False)
-    created_at = Column(TIMESTAMP(timezone=true), server_default=text("now()"))
+    created_at = Column(TIMESTAMP(timezone=true), server_default=text("now()"))    
+    owner_id = Column(Integer,ForeignKey("users.id",ondelete="CASCADE"), nullable=False) 
+    owner= relationship("User")
  
 
 class User(Base):
@@ -23,3 +25,8 @@ class User(Base):
     password = Column(String, nullable=False)
     created_at = Column(TIMESTAMP(timezone=true),server_default=text("now()"))
 
+
+class Ack(Base):
+    __tablename__="acknowledgments"
+    user_id = Column(Integer,ForeignKey("users.id",ondelete="CASCADE"),primary_key=True,nullable=False)
+    incident_id = Column(Integer,ForeignKey("incidents.id",ondelete="CASCADE"),primary_key=True,nullable=False)

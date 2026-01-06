@@ -4,10 +4,9 @@
 *.erd
 *.tldr
 *.pyc
+*txt
 .venv/
 
-# Virtual environments
 venv/
 env/
-
-.vscode/
+.env
