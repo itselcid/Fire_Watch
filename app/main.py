@@ -14,17 +14,9 @@ app = FastAPI()
 models.Base.metadata.create_all(bind=engine)
 
 
-
-
-
-
-
 @app.get("/")
 def root():
     return {"message":"hello world"}
-
-
-
 
 
 app.include_router(incident.router)

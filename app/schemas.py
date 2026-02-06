@@ -25,6 +25,13 @@ class incident_response(incident_base):
     class Config:
         orm_mode = true
 
+class incident_out(BaseModel):
+    Incident: incident_response
+    Acknowledgments: int 
+
+    class Config:
+        orm_mode = True
+
 class incident_update(BaseModel):
     service_name: str | None
     description: str | None

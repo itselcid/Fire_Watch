@@ -1,10 +1,10 @@
-
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from fastapi import status, HTTPException, Depends, APIRouter
 from . import auth
 from .. import models, schemas
-from ..database import  get_db
+from ..database import get_db
+from sqlalchemy import func
 
 router = APIRouter(
     prefix="/incidents",
@@ -12,7 +12,7 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=List[schemas.incident_response])
+@router.get("/", response_model=List[schemas.incident_out])
 def get_incidents(
     db: Session = Depends(get_db),
     limit: int = 10,
@@ -29,7 +29,17 @@ def get_incidents(
         .offset(skip)
         .all()
     )
-    return incidents
+
+    results = (
+        db.query(
+            models.Incident, func.count(models.Ack.incident_id).label("Acknowledgments")
+        )
+        .join(models.Ack, models.Incident.id == models.Ack.incident_id, isouter=True)
+        .group_by(models.Incident.id)
+        .all()
+    )
+
+    return results
 
 
 @router.post(

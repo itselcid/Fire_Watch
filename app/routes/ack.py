@@ -42,7 +42,7 @@ def acknowledgments(
             db.rollback()
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="could not create acknowledgment (constraint violation)",
+                detail="could not create acknowledgment",
             )
 
         return {"message": "its being acknowleged"}
