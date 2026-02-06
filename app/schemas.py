@@ -1,53 +1,189 @@
 from datetime import datetime
 from pydantic import BaseModel, EmailStr
-from sqlalchemy import true
-from typing import Literal
+from typing import Literal, Optional, List
 
 
-class incident_base(BaseModel):
-    service_name: str
-    description: str
-    severity: str
+class UserBase(BaseModel):
+    username: str
+    email: EmailStr
 
-class incident_create(incident_base):
+
+class UserCreate(UserBase):
+    password: str
+
+
+class UserResponse(UserBase):
+    id: int
+    role: str
+    is_on_call: bool
+    xp: int = 0
+    avatar_url: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class UserBrief(BaseModel):
+    id: int
+    username: str
+    email: EmailStr
+    is_on_call: bool = False
+    xp: int = 0
+
+    class Config:
+        from_attributes = True
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class MessageCreate(BaseModel):
+    receiver_id: int
+    content: str
+
+
+class MessageResponse(BaseModel):
+    id: int
+    sender_id: int
+    receiver_id: int
+    content: str
+    is_read: bool
+    created_at: datetime
+    sender: UserBrief
+    receiver: UserBrief
+
+    class Config:
+        from_attributes = True
+
+
+class ConversationPreview(BaseModel):
+    user: UserBrief
+    last_message: str
+    last_message_time: datetime
+    unread_count: int
+
+
+class ServiceBase(BaseModel):
+    name: str
+    description: Optional[str] = None
+    escalation_timeout_minutes: int = 30
+
+
+class ServiceCreate(ServiceBase):
     pass
 
-class user_response(BaseModel):
-    username : str
-    email : EmailStr
 
-class incident_response(incident_base):
+class ServiceResponse(ServiceBase):
     id: int
-    owner_id : int | None
+    status: str
     created_at: datetime
-    owner: user_response
-    
-    class Config:
-        orm_mode = true
-
-class incident_out(BaseModel):
-    Incident: incident_response
-    Acknowledgments: int 
 
     class Config:
-        orm_mode = True
-
-class incident_update(BaseModel):
-    service_name: str | None
-    description: str | None
-    severity: str | None
-
-class user_create(BaseModel):
-    username : str
-    email : EmailStr
-    password : str
+        from_attributes = True
 
 
+class NoteCreate(BaseModel):
+    content: str
 
-class user_login(BaseModel):
-    email : EmailStr 
-    password : str
 
-class ack(BaseModel):
-    incident_id:int
-    dir:Literal[0,1]
+class NoteResponse(BaseModel):
+    id: int
+    content: str
+    created_at: datetime
+    user: UserBrief
+
+    class Config:
+        from_attributes = True
+
+
+class ActivityResponse(BaseModel):
+    id: int
+    action: str
+    details: Optional[str]
+    created_at: datetime
+    user: Optional[UserBrief]
+
+    class Config:
+        from_attributes = True
+
+
+class IncidentBase(BaseModel):
+    title: str
+    description: str
+    severity: Literal["critical", "high", "medium", "low"]
+    priority: Literal["P1", "P2", "P3", "P4", "P5"] = "P3"
+    service_name: str
+
+
+class IncidentCreate(IncidentBase):
+    service_id: Optional[int] = None
+
+
+class IncidentUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    severity: Optional[Literal["critical", "high", "medium", "low"]] = None
+    priority: Optional[Literal["P1", "P2", "P3", "P4", "P5"]] = None
+
+
+class IncidentResponse(IncidentBase):
+    id: int
+    status: str
+    owner_id: int
+    owner: UserBrief
+    created_at: datetime
+    acknowledged_at: Optional[datetime]
+    resolved_at: Optional[datetime]
+    acknowledged_by: Optional[UserBrief]
+    resolved_by: Optional[UserBrief]
+
+    class Config:
+        from_attributes = True
+
+
+class IncidentDetail(IncidentResponse):
+    notes: List[NoteResponse] = []
+    timeline: List[ActivityResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class IncidentListItem(BaseModel):
+    Incident: IncidentResponse
+    Acknowledgments: int
+
+    class Config:
+        from_attributes = True
+
+
+class AckRequest(BaseModel):
+    incident_id: int
+    dir: Literal[0, 1]
+
+
+class IncidentMetrics(BaseModel):
+    total_incidents: int
+    open_incidents: int
+    triggered: int
+    acknowledged: int
+    resolved: int
+    critical_open: int
+    high_open: int
+
+
+class LeaderboardEntry(BaseModel):
+    id: int
+    username: str
+    xp: int
+    rank: int
+    is_on_call: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class StatusUpdate(BaseModel):
+    status: Literal["triggered", "acknowledged", "resolved"]
