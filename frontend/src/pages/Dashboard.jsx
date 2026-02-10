@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { incidentAPI, userAPI } from '../services/api';
+import Sidebar from '../components/Sidebar';
 import {
-  Flame,
   Plus,
-  LogOut,
   AlertTriangle,
   AlertCircle,
   Info,
@@ -19,33 +18,29 @@ import {
   BellOff,
   Filter,
   Trophy,
-  Play,
   MessageSquare,
-  ChevronRight,
   Activity,
-  Users,
-  Star,
 } from 'lucide-react';
 
 const severityConfig = {
-  critical: { color: 'bg-red-500', textColor: 'text-red-400', bgLight: 'bg-red-500/20', icon: AlertTriangle },
-  high: { color: 'bg-orange-500', textColor: 'text-orange-400', bgLight: 'bg-orange-500/20', icon: AlertCircle },
-  medium: { color: 'bg-yellow-500', textColor: 'text-yellow-400', bgLight: 'bg-yellow-500/20', icon: AlertCircle },
-  low: { color: 'bg-blue-500', textColor: 'text-blue-400', bgLight: 'bg-blue-500/20', icon: Info },
+  critical: { color: 'bg-red-500', textColor: 'text-red-600', label: 'Critical' },
+  high: { color: 'bg-orange-500', textColor: 'text-orange-600', label: 'High' },
+  medium: { color: 'bg-yellow-500', textColor: 'text-yellow-600', label: 'Medium' },
+  low: { color: 'bg-blue-500', textColor: 'text-blue-600', label: 'Low' },
 };
 
 const priorityConfig = {
-  P1: { color: 'bg-red-600', label: 'P1 - Critical' },
-  P2: { color: 'bg-orange-500', label: 'P2 - High' },
-  P3: { color: 'bg-yellow-500', label: 'P3 - Medium' },
-  P4: { color: 'bg-blue-500', label: 'P4 - Low' },
-  P5: { color: 'bg-slate-500', label: 'P5 - Info' },
+  P1: { color: 'bg-red-600', label: 'P1' },
+  P2: { color: 'bg-orange-500', label: 'P2' },
+  P3: { color: 'bg-yellow-500', label: 'P3' },
+  P4: { color: 'bg-blue-500', label: 'P4' },
+  P5: { color: 'bg-[#999999]', label: 'P5' },
 };
 
 const statusConfig = {
-  triggered: { color: 'bg-red-500', textColor: 'text-red-400', label: 'Triggered', icon: Bell },
-  acknowledged: { color: 'bg-yellow-500', textColor: 'text-yellow-400', label: 'Acknowledged', icon: CheckCircle },
-  resolved: { color: 'bg-green-500', textColor: 'text-green-400', label: 'Resolved', icon: CheckCircle },
+  triggered: { color: '#DC2626', textColor: 'text-red-600', bgColor: 'bg-red-50', label: 'Triggered' },
+  acknowledged: { color: '#3B82F6', textColor: 'text-blue-600', bgColor: 'bg-blue-50', label: 'Acknowledged' },
+  resolved: { color: '#22C55E', textColor: 'text-green-600', bgColor: 'bg-green-50', label: 'Resolved' },
 };
 
 function getTimeAgo(dateString) {
@@ -58,78 +53,65 @@ function getTimeAgo(dateString) {
   return `${Math.floor(seconds / 86400)}d ago`;
 }
 
-function IncidentCard({ incident, ackCount, onStatusChange, onViewDetails }) {
-  const sevConfig = severityConfig[incident.severity?.toLowerCase()] || severityConfig.low;
+function IncidentRow({ incident, ackCount, onStatusChange, onViewDetails }) {
   const statConfig = statusConfig[incident.status] || statusConfig.triggered;
-  const Icon = sevConfig.icon;
-  const StatusIcon = statConfig.icon;
 
   return (
     <div
-      className={`bg-slate-800/50 border rounded-xl p-5 hover:border-slate-500 transition-all cursor-pointer ${
-        incident.status === 'triggered' ? 'border-red-500/50' : 'border-slate-700'
-      }`}
+      className="flex items-center gap-4 px-5 py-4 border-b border-[#E5E5E5] hover:bg-[#F5F5F5] cursor-pointer transition-colors"
       onClick={() => onViewDetails(incident)}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${sevConfig.bgLight}`}>
-            <Icon className={`w-5 h-5 ${sevConfig.textColor}`} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className={`text-xs px-2 py-0.5 rounded font-mono ${priorityConfig[incident.priority]?.color || 'bg-slate-500'} text-white`}>
-                {incident.priority}
-              </span>
-              <h3 className="font-semibold text-white">{incident.title}</h3>
-            </div>
-            <p className="text-sm text-slate-400">{incident.service_name}</p>
-          </div>
+      {/* Status Color Indicator */}
+      <div className="w-1 h-10 shrink-0" style={{ backgroundColor: statConfig.color }} />
+
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <span className={`text-[10px] px-1.5 py-0.5 font-['IBM_Plex_Mono'] font-medium text-white ${priorityConfig[incident.priority]?.color || 'bg-[#999999]'}`}>
+            {incident.priority}
+          </span>
+          <h3 className="font-medium text-black font-[Sora] text-sm truncate">{incident.title}</h3>
         </div>
-        <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full ${statConfig.color}/20`}>
-          <StatusIcon className={`w-3.5 h-3.5 ${statConfig.textColor}`} />
-          <span className={`text-xs font-medium ${statConfig.textColor}`}>{statConfig.label}</span>
+        <div className="flex items-center gap-3 text-xs text-[#999999] font-[Sora]">
+          <span>{incident.service_name}</span>
+          <span>·</span>
+          <span>{getTimeAgo(incident.created_at)}</span>
+          <span>·</span>
+          <span>{incident.owner?.username}</span>
+          {ackCount > 0 && (
+            <>
+              <span>·</span>
+              <span className="text-[#22C55E] flex items-center gap-1">
+                <CheckCircle className="w-3 h-3" /> {ackCount}
+              </span>
+            </>
+          )}
         </div>
       </div>
 
-      <p className="text-slate-300 text-sm mb-4 line-clamp-2">{incident.description}</p>
+      {/* Status Badge */}
+      <span className={`text-xs font-medium px-2.5 py-1 ${statConfig.bgColor} ${statConfig.textColor} font-[Sora]`}>
+        {statConfig.label}
+      </span>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 text-sm">
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Clock className="w-4 h-4" />
-            {getTimeAgo(incident.created_at)}
-          </div>
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <User className="w-4 h-4" />
-            {incident.owner?.username}
-          </div>
-          {ackCount > 0 && (
-            <div className="flex items-center gap-1.5 text-green-400">
-              <CheckCircle className="w-4 h-4" />
-              {ackCount}
-            </div>
-          )}
-        </div>
-
-        <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          {incident.status === 'triggered' && (
-            <button
-              onClick={() => onStatusChange(incident.id, 'acknowledged')}
-              className="px-3 py-1.5 text-sm bg-yellow-500/20 text-yellow-400 rounded-lg hover:bg-yellow-500/30 transition-colors"
-            >
-              Acknowledge
-            </button>
-          )}
-          {incident.status === 'acknowledged' && (
-            <button
-              onClick={() => onStatusChange(incident.id, 'resolved')}
-              className="px-3 py-1.5 text-sm bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors"
-            >
-              Resolve
-            </button>
-          )}
-        </div>
+      {/* Action Buttons */}
+      <div className="flex gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+        {incident.status === 'triggered' && (
+          <button
+            onClick={() => onStatusChange(incident.id, 'acknowledged')}
+            className="px-3 py-1.5 text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 font-medium font-[Sora] transition-colors"
+          >
+            Acknowledge
+          </button>
+        )}
+        {incident.status === 'acknowledged' && (
+          <button
+            onClick={() => onStatusChange(incident.id, 'resolved')}
+            className="px-3 py-1.5 text-xs bg-green-50 text-green-600 hover:bg-green-100 font-medium font-[Sora] transition-colors"
+          >
+            Resolve
+          </button>
+        )}
       </div>
     </div>
   );
@@ -167,52 +149,52 @@ function CreateIncidentModal({ onClose, onCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50">
+      <div className="bg-white border border-[#E5E5E5] p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-white">Report New Incident</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <h2 className="text-lg font-semibold text-black font-[Sora] tracking-[-0.5px]">Report New Incident</h2>
+          <button onClick={onClose} className="text-[#999999] hover:text-black">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 rounded-lg text-red-400 text-sm">
+          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-sm font-[Sora]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Title</label>
+            <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-2.5 px-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
+              className="w-full border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
               placeholder="Brief description of the issue"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Service</label>
+            <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Service</label>
             <input
               type="text"
               value={serviceName}
               onChange={(e) => setServiceName(e.target.value)}
-              className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-2.5 px-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
+              className="w-full border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
               placeholder="e.g., api-gateway, payment-service"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Description</label>
+            <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-2.5 px-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 resize-none"
+              className="w-full border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black resize-none bg-white"
               placeholder="Detailed description of what's happening..."
               rows={3}
               required
@@ -221,11 +203,11 @@ function CreateIncidentModal({ onClose, onCreated }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Severity</label>
+              <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Severity</label>
               <select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value)}
-                className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-2.5 px-4 text-white focus:outline-none focus:border-orange-500"
+                className="w-full border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm focus:outline-none focus:border-black bg-white"
               >
                 <option value="critical">Critical</option>
                 <option value="high">High</option>
@@ -235,11 +217,11 @@ function CreateIncidentModal({ onClose, onCreated }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Priority</label>
+              <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-2.5 px-4 text-white focus:outline-none focus:border-orange-500"
+                className="w-full border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm focus:outline-none focus:border-black bg-white"
               >
                 <option value="P1">P1 - Critical</option>
                 <option value="P2">P2 - High</option>
@@ -253,7 +235,7 @@ function CreateIncidentModal({ onClose, onCreated }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-orange-500/50 text-white font-semibold py-3 rounded-lg transition-colors"
+            className="w-full bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-semibold py-3 font-[Sora] text-sm transition-colors"
           >
             {loading ? 'Creating...' : 'Create Incident'}
           </button>
@@ -301,26 +283,26 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
   const statConfig = statusConfig[incident.status] || statusConfig.triggered;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-slate-700">
+    <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50">
+      <div className="bg-white border border-[#E5E5E5] w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 border-b border-[#E5E5E5]">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className={`text-xs px-2 py-0.5 rounded font-mono ${priorityConfig[incident.priority]?.color} text-white`}>
+                <span className={`text-[10px] px-1.5 py-0.5 font-['IBM_Plex_Mono'] font-medium text-white ${priorityConfig[incident.priority]?.color}`}>
                   {incident.priority}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded ${sevConfig.bgLight} ${sevConfig.textColor}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 font-['IBM_Plex_Mono'] font-medium ${sevConfig.textColor} bg-[#F5F5F5]`}>
                   {incident.severity}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded ${statConfig.color}/20 ${statConfig.textColor}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 font-['IBM_Plex_Mono'] font-medium ${statConfig.textColor} ${statConfig.bgColor}`}>
                   {statConfig.label}
                 </span>
               </div>
-              <h2 className="text-xl font-semibold text-white">{incident.title}</h2>
-              <p className="text-slate-400 text-sm mt-1">{incident.service_name}</p>
+              <h2 className="text-lg font-semibold text-black font-[Sora] tracking-[-0.5px]">{incident.title}</h2>
+              <p className="text-[#999999] text-xs font-[Sora] mt-1">{incident.service_name}</p>
             </div>
-            <button onClick={onClose} className="text-slate-400 hover:text-white">
+            <button onClick={onClose} className="text-[#999999] hover:text-black">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -328,29 +310,29 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           <div>
-            <h3 className="text-sm font-medium text-slate-400 mb-2">Description</h3>
-            <p className="text-white">{incident.description}</p>
+            <h3 className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">Description</h3>
+            <p className="text-black text-sm font-[Sora]">{incident.description}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="grid grid-cols-2 gap-4 text-sm font-[Sora]">
             <div>
-              <span className="text-slate-400">Created:</span>
-              <span className="text-white ml-2">{new Date(incident.created_at).toLocaleString()}</span>
+              <span className="text-[#999999]">Created:</span>
+              <span className="text-black ml-2">{new Date(incident.created_at).toLocaleString()}</span>
             </div>
             <div>
-              <span className="text-slate-400">Reporter:</span>
-              <span className="text-white ml-2">{incident.owner?.username}</span>
+              <span className="text-[#999999]">Reporter:</span>
+              <span className="text-black ml-2">{incident.owner?.username}</span>
             </div>
             {incident.acknowledged_at && (
               <div>
-                <span className="text-slate-400">Acknowledged:</span>
-                <span className="text-white ml-2">{new Date(incident.acknowledged_at).toLocaleString()}</span>
+                <span className="text-[#999999]">Acknowledged:</span>
+                <span className="text-black ml-2">{new Date(incident.acknowledged_at).toLocaleString()}</span>
               </div>
             )}
             {incident.resolved_at && (
               <div>
-                <span className="text-slate-400">Resolved:</span>
-                <span className="text-white ml-2">{new Date(incident.resolved_at).toLocaleString()}</span>
+                <span className="text-[#999999]">Resolved:</span>
+                <span className="text-black ml-2">{new Date(incident.resolved_at).toLocaleString()}</span>
               </div>
             )}
           </div>
@@ -358,20 +340,20 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
           {/* Timeline */}
           {details?.timeline && details.timeline.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-slate-400 mb-3 flex items-center gap-2">
-                <Activity className="w-4 h-4" /> Timeline
+              <h3 className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Activity className="w-3 h-3" /> Timeline
               </h3>
               <div className="space-y-3">
                 {details.timeline.map((activity) => (
                   <div key={activity.id} className="flex items-start gap-3 text-sm">
-                    <div className="w-2 h-2 rounded-full bg-orange-500 mt-1.5" />
+                    <div className="w-1.5 h-1.5 bg-[#DC2626] mt-1.5 shrink-0" />
                     <div>
-                      <p className="text-white">
+                      <p className="text-black font-[Sora]">
                         <span className="font-medium">{activity.user?.username || 'System'}</span>
                         {' '}{activity.action.replace('_', ' ')}
                       </p>
-                      {activity.details && <p className="text-slate-400 text-xs">{activity.details}</p>}
-                      <p className="text-slate-500 text-xs">{getTimeAgo(activity.created_at)}</p>
+                      {activity.details && <p className="text-[#999999] text-xs font-[Sora]">{activity.details}</p>}
+                      <p className="text-[#CCCCCC] text-xs font-['IBM_Plex_Mono']">{getTimeAgo(activity.created_at)}</p>
                     </div>
                   </div>
                 ))}
@@ -382,14 +364,14 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
           {/* Notes */}
           {details?.notes && details.notes.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-slate-400 mb-3 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Notes
+              <h3 className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-3 flex items-center gap-2">
+                <MessageSquare className="w-3 h-3" /> Notes
               </h3>
               <div className="space-y-3">
                 {details.notes.map((n) => (
-                  <div key={n.id} className="bg-slate-900/50 rounded-lg p-3">
-                    <p className="text-white text-sm">{n.content}</p>
-                    <p className="text-slate-500 text-xs mt-1">
+                  <div key={n.id} className="bg-[#F5F5F5] p-3">
+                    <p className="text-black text-sm font-[Sora]">{n.content}</p>
+                    <p className="text-[#999999] text-xs font-[Sora] mt-1">
                       {n.user?.username} · {getTimeAgo(n.created_at)}
                     </p>
                   </div>
@@ -405,23 +387,23 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add a note..."
-              className="flex-1 bg-slate-900/50 border border-slate-600 rounded-lg py-2 px-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
+              className="flex-1 border border-[#E5E5E5] py-2 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
             />
             <button
               type="submit"
               disabled={loading || !note.trim()}
-              className="px-4 py-2 bg-orange-500 hover:bg-orange-600 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-[#DC2626] hover:bg-[#B91C1C] disabled:bg-[#E5E5E5] disabled:text-[#999999] text-white font-[Sora] text-sm transition-colors"
             >
               Add
             </button>
           </form>
         </div>
 
-        <div className="p-4 border-t border-slate-700 flex justify-end gap-3">
+        <div className="p-4 border-t border-[#E5E5E5] flex justify-end gap-3">
           {incident.status === 'triggered' && (
             <button
               onClick={() => { onStatusChange(incident.id, 'acknowledged'); onClose(); }}
-              className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-[Sora] text-sm transition-colors"
             >
               Acknowledge
             </button>
@@ -429,7 +411,7 @@ function IncidentDetailModal({ incident, onClose, onStatusChange, onNoteAdded })
           {incident.status === 'acknowledged' && (
             <button
               onClick={() => { onStatusChange(incident.id, 'resolved'); onClose(); }}
-              className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white font-[Sora] text-sm transition-colors"
             >
               Resolve
             </button>
@@ -451,7 +433,6 @@ export default function Dashboard() {
   const [selectedIncident, setSelectedIncident] = useState(null);
   const [isOnCall, setIsOnCall] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const fetchIncidents = async () => {
@@ -486,8 +467,8 @@ export default function Dashboard() {
   const fetchUserStatus = async () => {
     try {
       const response = await userAPI.getMe();
-      setIsOnCall(response.data.is_on_call);
       setCurrentUser(response.data);
+      setIsOnCall(response.data.is_on_call);
     } catch (err) {
       console.error('Failed to fetch user status');
     }
@@ -500,6 +481,15 @@ export default function Dashboard() {
     fetchUserStatus();
   }, [search, statusFilter]);
 
+  const handleToggleOnCall = async () => {
+    try {
+      const response = await userAPI.toggleOnCall();
+      setIsOnCall(response.data.is_on_call);
+    } catch (err) {
+      alert('Failed to toggle on-call status');
+    }
+  };
+
   const handleStatusChange = async (incidentId, newStatus) => {
     try {
       await incidentAPI.updateStatus(incidentId, newStatus);
@@ -510,197 +500,157 @@ export default function Dashboard() {
     }
   };
 
-  const handleToggleOnCall = async () => {
-    try {
-      const response = await userAPI.toggleOnCall();
-      setIsOnCall(response.data.is_on_call);
-    } catch (err) {
-      alert('Failed to toggle on-call status');
-    }
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header */}
-      <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-500/20 rounded-lg">
-              <Flame className="w-6 h-6 text-orange-500" />
-            </div>
-            <h1 className="text-xl font-bold text-white">FireWatch</h1>
-          </div>
+    <div className="min-h-screen bg-[#FAFAFA] flex">
+      <Sidebar />
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/team')}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-slate-700/50 text-slate-400 border border-slate-600 hover:text-white hover:border-slate-500 transition-colors"
-            >
-              <Users className="w-4 h-4" />
-              Team
-            </button>
-            <button
-              onClick={handleToggleOnCall}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                isOnCall
-                  ? 'bg-green-500/20 text-green-400 border border-green-500/50'
-                  : 'bg-slate-700/50 text-slate-400 border border-slate-600'
-              }`}
-            >
-              {isOnCall ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-              {isOnCall ? 'On-Call' : 'Off-Duty'}
-            </button>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              New Incident
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Metrics and Leaderboard */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-8">
-          {/* Metrics Cards */}
-          <div className="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-4">
-            {metrics && (
-              <>
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4">
-                  <p className="text-slate-400 text-sm">Open Incidents</p>
-                  <p className="text-3xl font-bold text-white">{metrics.open_incidents}</p>
-                </div>
-                <div className="bg-slate-800/50 border border-red-500/30 rounded-xl p-4">
-                  <p className="text-slate-400 text-sm flex items-center gap-1">
-                    <Bell className="w-3 h-3" /> Triggered
-                  </p>
-                  <p className="text-3xl font-bold text-red-400">{metrics.triggered}</p>
-                </div>
-                <div className="bg-slate-800/50 border border-yellow-500/30 rounded-xl p-4">
-                  <p className="text-slate-400 text-sm flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" /> Acknowledged
-                  </p>
-                  <p className="text-3xl font-bold text-yellow-400">{metrics.acknowledged}</p>
-                </div>
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4">
-                  <p className="text-slate-400 text-sm">Critical Open</p>
-                  <p className="text-3xl font-bold text-red-400">{metrics.critical_open}</p>
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* Leaderboard Card */}
-          <div className="bg-slate-800/50 border border-orange-500/30 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Trophy className="w-4 h-4 text-orange-400" />
-              <h3 className="text-sm font-medium text-slate-300">Top Engineers</h3>
-            </div>
-            <div className="space-y-2">
-              {leaderboard.slice(0, 5).map((user, idx) => (
-                <div key={user.id} className="flex items-center gap-2">
-                  <span className={`w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold ${
-                    idx === 0 ? 'bg-yellow-500 text-black' :
-                    idx === 1 ? 'bg-slate-300 text-black' :
-                    idx === 2 ? 'bg-orange-600 text-white' :
-                    'bg-slate-700 text-slate-300'
-                  }`}>
-                    {idx + 1}
-                  </span>
-                  <span className="flex-1 text-sm text-white truncate">{user.username}</span>
-                  <span className="text-xs text-orange-400 font-mono">{user.xp} XP</span>
-                </div>
-              ))}
-              {leaderboard.length === 0 && (
-                <p className="text-sm text-slate-500">No data yet</p>
-              )}
-            </div>
-            {currentUser && (
-              <div className="mt-3 pt-3 border-t border-slate-700">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-400">Your XP</span>
-                  <span className="text-orange-400 font-bold">{currentUser.xp || 0} XP</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-4 mb-6">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search incidents..."
-              className="w-full bg-slate-800/50 border border-slate-700 rounded-lg py-2.5 pl-10 pr-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-slate-400" />
-            {['', 'triggered', 'acknowledged', 'resolved'].map((status) => (
+      <div className="flex-1 flex">
+        {/* Main Content */}
+        <div className="flex-1 p-8 overflow-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-8">
+            <h1 className="text-[40px] font-bold text-black font-[Sora] tracking-[-2px]">Incidents</h1>
+            <div className="flex items-center gap-3">
               <button
-                key={status}
-                onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                  statusFilter === status
-                    ? 'bg-orange-500 text-white'
-                    : 'bg-slate-800/50 text-slate-400 hover:text-white border border-slate-700'
+                onClick={handleToggleOnCall}
+                className={`flex items-center gap-2 px-3 py-2 text-xs font-medium font-[Sora] transition-colors ${
+                  isOnCall
+                    ? 'bg-[#F0FDF4] text-[#22C55E] border border-[#22C55E]'
+                    : 'text-[#999999] border border-[#E5E5E5] hover:border-black hover:text-black'
                 }`}
               >
-                {status || 'All'}
+                {isOnCall ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+                {isOnCall ? 'On-Call' : 'Off-Duty'}
               </button>
-            ))}
+              <button
+                onClick={() => { fetchIncidents(); fetchMetrics(); fetchLeaderboard(); }}
+                className="w-9 h-9 flex items-center justify-center border border-[#E5E5E5] text-[#999999] hover:text-black hover:border-black transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setShowCreateModal(true)}
+                className="flex items-center gap-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white px-4 py-2 font-[Sora] text-sm font-medium transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                New Incident
+              </button>
+            </div>
           </div>
 
-          <button
-            onClick={() => { fetchIncidents(); fetchMetrics(); fetchLeaderboard(); }}
-            className="p-2.5 bg-slate-800/50 border border-slate-700 rounded-lg text-slate-400 hover:text-white hover:border-slate-600 transition-colors"
-          >
-            <RefreshCw className="w-5 h-5" />
-          </button>
+          {/* Metrics */}
+          {metrics && (
+            <div className="grid grid-cols-4 gap-0 border border-[#E5E5E5] mb-8">
+              <div className="p-5 border-r border-[#E5E5E5]">
+                <p className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-1">Open Incidents</p>
+                <p className="text-[32px] font-bold text-black font-[Sora] tracking-[-1px] leading-none">{metrics.open_incidents}</p>
+              </div>
+              <div className="p-5 border-r border-[#E5E5E5]">
+                <p className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-1">Triggered</p>
+                <p className="text-[32px] font-bold text-[#DC2626] font-[Sora] tracking-[-1px] leading-none">{metrics.triggered}</p>
+              </div>
+              <div className="p-5 border-r border-[#E5E5E5]">
+                <p className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-1">Acknowledged</p>
+                <p className="text-[32px] font-bold text-[#3B82F6] font-[Sora] tracking-[-1px] leading-none">{metrics.acknowledged}</p>
+              </div>
+              <div className="p-5">
+                <p className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-1">Critical Open</p>
+                <p className="text-[32px] font-bold text-[#DC2626] font-[Sora] tracking-[-1px] leading-none">{metrics.critical_open}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Filters */}
+          <div className="flex items-center gap-4 mb-6">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#999999]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search incidents..."
+                className="w-full border border-[#E5E5E5] py-2.5 pl-10 pr-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
+              />
+            </div>
+            <div className="flex items-center gap-1">
+              {['', 'triggered', 'acknowledged', 'resolved'].map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setStatusFilter(status)}
+                  className={`px-3 py-2 text-xs font-medium font-[Sora] transition-colors ${
+                    statusFilter === status
+                      ? 'bg-black text-white'
+                      : 'text-[#999999] hover:text-black border border-[#E5E5E5]'
+                  }`}
+                >
+                  {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'All'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Incident List */}
+          <div className="border border-[#E5E5E5] bg-white">
+            {loading ? (
+              <div className="text-center py-12 text-[#999999] font-[Sora]">Loading incidents...</div>
+            ) : incidents.length === 0 ? (
+              <div className="text-center py-12">
+                <CheckCircle className="w-8 h-8 mx-auto text-[#22C55E] mb-3" />
+                <p className="text-[#999999] font-[Sora] text-sm">No incidents found. All systems operational!</p>
+              </div>
+            ) : (
+              incidents.map((item) => (
+                <IncidentRow
+                  key={item.Incident.id}
+                  incident={item.Incident}
+                  ackCount={item.Acknowledgments}
+                  onStatusChange={handleStatusChange}
+                  onViewDetails={(inc) => setSelectedIncident(inc)}
+                />
+              ))
+            )}
+          </div>
         </div>
 
-        {/* Incidents */}
-        {loading ? (
-          <div className="text-center py-12 text-slate-400">Loading incidents...</div>
-        ) : incidents.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-slate-800 rounded-full mb-4">
-              <CheckCircle className="w-8 h-8 text-green-500" />
-            </div>
-            <p className="text-slate-400">No incidents found. All systems operational!</p>
+        {/* Leaderboard Sidebar */}
+        <div className="w-64 border-l border-[#E5E5E5] p-6 shrink-0 hidden lg:block">
+          <div className="flex items-center gap-2 mb-6">
+            <Trophy className="w-4 h-4 text-[#DC2626]" />
+            <h3 className="text-xs font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider">Leaderboard</h3>
           </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {incidents.map((item) => (
-              <IncidentCard
-                key={item.Incident.id}
-                incident={item.Incident}
-                ackCount={item.Acknowledgments}
-                onStatusChange={handleStatusChange}
-                onViewDetails={(inc) => setSelectedIncident(inc)}
-              />
+
+          <div className="space-y-4">
+            {leaderboard.slice(0, 5).map((user, idx) => (
+              <div key={user.id} className="flex items-center gap-3">
+                <span className={`w-6 h-6 flex items-center justify-center text-xs font-bold font-['IBM_Plex_Mono'] ${
+                  idx === 0 ? 'bg-black text-white' :
+                  idx === 1 ? 'bg-[#333333] text-white' :
+                  idx === 2 ? 'bg-[#666666] text-white' :
+                  'bg-[#E5E5E5] text-[#666666]'
+                }`}>
+                  {idx + 1}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-black font-[Sora] truncate">{user.username}</p>
+                </div>
+                <span className="text-xs text-[#DC2626] font-['IBM_Plex_Mono'] font-medium">{user.xp} XP</span>
+              </div>
             ))}
+            {leaderboard.length === 0 && (
+              <p className="text-sm text-[#999999] font-[Sora]">No data yet</p>
+            )}
           </div>
-        )}
-      </main>
+
+          {currentUser && (
+            <div className="mt-6 pt-6 border-t border-[#E5E5E5]">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider">Your XP</span>
+                <span className="text-sm text-[#DC2626] font-bold font-[Sora]">{currentUser.xp || 0} XP</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
       {showCreateModal && (
         <CreateIncidentModal

@@ -2,21 +2,17 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { userAPI, messageAPI } from '../services/api';
+import Sidebar from '../components/Sidebar';
 import {
-  Flame,
   Users,
   Search,
   MessageSquare,
   Send,
   ArrowLeft,
-  LogOut,
   Bell,
   BellOff,
-  Phone,
-  Mail,
   Circle,
   X,
-  LayoutDashboard,
 } from 'lucide-react';
 
 function getTimeAgo(dateString) {
@@ -31,40 +27,36 @@ function getTimeAgo(dateString) {
 
 function TeamMemberCard({ member, onMessage }) {
   return (
-    <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 hover:border-slate-600 transition-all">
-      <div className="flex items-start justify-between">
+    <div className="border border-[#E5E5E5] bg-white p-5 hover:border-black transition-colors">
+      <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-semibold text-lg">
+            <div className="w-10 h-10 bg-black flex items-center justify-center text-white font-semibold text-sm font-[Sora]">
               {member.username.charAt(0).toUpperCase()}
             </div>
             {member.is_on_call && (
-              <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-slate-800" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#22C55E] border-2 border-white" />
             )}
           </div>
           <div>
-            <h3 className="font-semibold text-white">{member.username}</h3>
-            <p className="text-sm text-slate-400">{member.email}</p>
+            <h3 className="font-medium text-black font-[Sora] text-sm">{member.username}</h3>
+            <p className="text-xs text-[#999999] font-[Sora]">{member.email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {member.is_on_call && (
-            <span className="flex items-center gap-1 text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
-              <Circle className="w-2 h-2 fill-current" />
-              On-Call
-            </span>
-          )}
-        </div>
+        {member.is_on_call && (
+          <span className="flex items-center gap-1 text-[10px] font-medium bg-[#F0FDF4] text-[#22C55E] px-2 py-1 font-['IBM_Plex_Mono'] uppercase tracking-wider">
+            <Circle className="w-1.5 h-1.5 fill-current" />
+            On-Call
+          </span>
+        )}
       </div>
-      <div className="mt-4 flex gap-2">
-        <button
-          onClick={() => onMessage(member)}
-          className="flex-1 flex items-center justify-center gap-2 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 py-2 rounded-lg transition-colors"
-        >
-          <MessageSquare className="w-4 h-4" />
-          Message
-        </button>
-      </div>
+      <button
+        onClick={() => onMessage(member)}
+        className="w-full flex items-center justify-center gap-2 border border-[#E5E5E5] hover:border-black text-[#666666] hover:text-black py-2 font-[Sora] text-xs font-medium transition-colors"
+      >
+        <MessageSquare className="w-3.5 h-3.5" />
+        Message
+      </button>
     </div>
   );
 }
@@ -73,28 +65,28 @@ function ConversationItem({ conversation, isSelected, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors ${
+      className={`w-full flex items-center gap-3 p-3 text-left transition-colors ${
         isSelected
-          ? 'bg-orange-500/20 border border-orange-500/50'
-          : 'bg-slate-800/50 hover:bg-slate-700/50 border border-transparent'
+          ? 'bg-[#FEF2F2] border-l-2 border-l-[#DC2626]'
+          : 'hover:bg-[#F5F5F5] border-l-2 border-l-transparent'
       }`}
     >
       <div className="relative">
-        <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-semibold">
+        <div className="w-9 h-9 bg-black flex items-center justify-center text-white font-semibold text-xs font-[Sora]">
           {conversation.user.username.charAt(0).toUpperCase()}
         </div>
         {conversation.unread_count > 0 && (
-          <div className="absolute -top-1 -right-1 w-5 h-5 bg-orange-500 rounded-full flex items-center justify-center text-xs text-white font-bold">
+          <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#DC2626] flex items-center justify-center text-[10px] text-white font-bold">
             {conversation.unread_count}
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
-          <h4 className="font-medium text-white truncate">{conversation.user.username}</h4>
-          <span className="text-xs text-slate-500">{getTimeAgo(conversation.last_message_time)}</span>
+          <h4 className="font-medium text-black text-sm font-[Sora] truncate">{conversation.user.username}</h4>
+          <span className="text-[10px] text-[#999999] font-['IBM_Plex_Mono']">{getTimeAgo(conversation.last_message_time)}</span>
         </div>
-        <p className="text-sm text-slate-400 truncate">{conversation.last_message}</p>
+        <p className="text-xs text-[#999999] font-[Sora] truncate">{conversation.last_message}</p>
       </div>
     </button>
   );
@@ -150,36 +142,36 @@ function ChatWindow({ selectedUser, onClose, currentUserId }) {
   return (
     <div className="flex flex-col h-full">
       {/* Chat Header */}
-      <div className="flex items-center gap-3 p-4 border-b border-slate-700">
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E5E5E5]">
         <button
           onClick={onClose}
-          className="lg:hidden p-2 text-slate-400 hover:text-white"
+          className="lg:hidden p-1 text-[#999999] hover:text-black"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
         </button>
-        <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-semibold">
+        <div className="w-8 h-8 bg-black flex items-center justify-center text-white font-semibold text-xs font-[Sora]">
           {selectedUser.username.charAt(0).toUpperCase()}
         </div>
         <div className="flex-1">
-          <h3 className="font-semibold text-white">{selectedUser.username}</h3>
-          <p className="text-sm text-slate-400">{selectedUser.email}</p>
+          <h3 className="font-medium text-black text-sm font-[Sora]">{selectedUser.username}</h3>
+          <p className="text-[10px] text-[#999999] font-['IBM_Plex_Mono']">{selectedUser.email}</p>
         </div>
         <button
           onClick={onClose}
-          className="hidden lg:block p-2 text-slate-400 hover:text-white"
+          className="hidden lg:block p-1 text-[#999999] hover:text-black"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-5 space-y-3">
         {loading ? (
-          <div className="text-center text-slate-400 py-8">Loading messages...</div>
+          <div className="text-center text-[#999999] font-[Sora] text-sm py-8">Loading messages...</div>
         ) : messages.length === 0 ? (
-          <div className="text-center text-slate-400 py-8">
-            <MessageSquare className="w-12 h-12 mx-auto mb-2 opacity-50" />
-            <p>No messages yet. Start the conversation!</p>
+          <div className="text-center text-[#999999] py-8">
+            <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-30" />
+            <p className="font-[Sora] text-sm">No messages yet. Start the conversation!</p>
           </div>
         ) : (
           messages.map((msg) => (
@@ -188,15 +180,15 @@ function ChatWindow({ selectedUser, onClose, currentUserId }) {
               className={`flex ${msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[70%] rounded-2xl px-4 py-2 ${
+                className={`max-w-[70%] px-4 py-2.5 ${
                   msg.sender_id === currentUserId
-                    ? 'bg-orange-500 text-white'
-                    : 'bg-slate-700 text-white'
+                    ? 'bg-[#DC2626] text-white'
+                    : 'bg-[#F5F5F5] text-black'
                 }`}
               >
-                <p>{msg.content}</p>
-                <p className={`text-xs mt-1 ${
-                  msg.sender_id === currentUserId ? 'text-orange-200' : 'text-slate-400'
+                <p className="text-sm font-[Sora]">{msg.content}</p>
+                <p className={`text-[10px] mt-1 font-['IBM_Plex_Mono'] ${
+                  msg.sender_id === currentUserId ? 'text-red-200' : 'text-[#999999]'
                 }`}>
                   {getTimeAgo(msg.created_at)}
                 </p>
@@ -208,21 +200,21 @@ function ChatWindow({ selectedUser, onClose, currentUserId }) {
       </div>
 
       {/* Message Input */}
-      <form onSubmit={handleSend} className="p-4 border-t border-slate-700">
+      <form onSubmit={handleSend} className="px-5 py-4 border-t border-[#E5E5E5]">
         <div className="flex gap-2">
           <input
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Type a message..."
-            className="flex-1 bg-slate-800 border border-slate-600 rounded-lg py-2.5 px-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
+            className="flex-1 border border-[#E5E5E5] py-2.5 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
           />
           <button
             type="submit"
             disabled={!newMessage.trim() || sending}
-            className="px-4 py-2.5 bg-orange-500 hover:bg-orange-600 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+            className="px-4 py-2.5 bg-[#DC2626] hover:bg-[#B91C1C] disabled:bg-[#E5E5E5] disabled:text-[#999999] text-white transition-colors"
           >
-            <Send className="w-5 h-5" />
+            <Send className="w-4 h-4" />
           </button>
         </div>
       </form>
@@ -240,7 +232,6 @@ export default function Team() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOnCall, setIsOnCall] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const fetchTeam = async () => {
@@ -275,8 +266,8 @@ export default function Team() {
   const fetchUserStatus = async () => {
     try {
       const response = await userAPI.getMe();
-      setIsOnCall(response.data.is_on_call);
       setCurrentUser(response.data);
+      setIsOnCall(response.data.is_on_call);
     } catch (err) {
       console.error('Failed to fetch user status');
     }
@@ -307,11 +298,6 @@ export default function Team() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   const handleSelectConversation = (conv) => {
     setSelectedUser(conv.user);
     fetchUnreadCount();
@@ -324,55 +310,34 @@ export default function Team() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header */}
-      <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-500/20 rounded-lg">
-              <Flame className="w-6 h-6 text-orange-500" />
-            </div>
-            <h1 className="text-xl font-bold text-white">FireWatch</h1>
-          </div>
+    <div className="min-h-screen bg-[#FAFAFA] flex">
+      <Sidebar />
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm bg-slate-700/50 text-slate-400 border border-slate-600 hover:text-white hover:border-slate-500 transition-colors"
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              Dashboard
-            </button>
-            <button
-              onClick={handleToggleOnCall}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                isOnCall
-                  ? 'bg-green-500/20 text-green-400 border border-green-500/50'
-                  : 'bg-slate-700/50 text-slate-400 border border-slate-600'
-              }`}
-            >
-              {isOnCall ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-              {isOnCall ? 'On-Call' : 'Off-Duty'}
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
-          </div>
+      <div className="flex-1 p-8 overflow-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-[40px] font-bold text-black font-[Sora] tracking-[-2px]">Team</h1>
+          <button
+            onClick={handleToggleOnCall}
+            className={`flex items-center gap-2 px-3 py-2 text-xs font-medium font-[Sora] transition-colors ${
+              isOnCall
+                ? 'bg-[#F0FDF4] text-[#22C55E] border border-[#22C55E]'
+                : 'text-[#999999] border border-[#E5E5E5] hover:border-black hover:text-black'
+            }`}
+          >
+            {isOnCall ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+            {isOnCall ? 'On-Call' : 'Off-Duty'}
+          </button>
         </div>
-      </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-0 mb-8 border-b border-[#E5E5E5]">
           <button
             onClick={() => setActiveTab('team')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium font-[Sora] transition-colors border-b-2 -mb-px ${
               activeTab === 'team'
-                ? 'bg-orange-500 text-white'
-                : 'bg-slate-800/50 text-slate-400 hover:text-white border border-slate-700'
+                ? 'border-b-[#DC2626] text-black'
+                : 'border-b-transparent text-[#999999] hover:text-black'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -380,16 +345,16 @@ export default function Team() {
           </button>
           <button
             onClick={() => setActiveTab('messages')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors relative ${
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-medium font-[Sora] transition-colors border-b-2 -mb-px relative ${
               activeTab === 'messages'
-                ? 'bg-orange-500 text-white'
-                : 'bg-slate-800/50 text-slate-400 hover:text-white border border-slate-700'
+                ? 'border-b-[#DC2626] text-black'
+                : 'border-b-transparent text-[#999999] hover:text-black'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
             Messages
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs text-white font-bold">
+              <span className="ml-1 min-w-[18px] h-[18px] bg-[#DC2626] flex items-center justify-center text-[10px] text-white font-bold px-1">
                 {unreadCount}
               </span>
             )}
@@ -399,24 +364,26 @@ export default function Team() {
         {activeTab === 'team' && (
           <>
             {/* Search */}
-            <div className="relative max-w-md mb-6">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search teammates..."
-                className="w-full bg-slate-800/50 border border-slate-700 rounded-lg py-2.5 pl-10 pr-4 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500"
-              />
+            <div className="flex items-center gap-3 mb-6">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#999999]" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search teammates..."
+                  className="w-full border border-[#E5E5E5] py-2.5 pl-10 pr-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black bg-white"
+                />
+              </div>
             </div>
 
             {/* Team Grid */}
             {loading ? (
-              <div className="text-center py-12 text-slate-400">Loading team members...</div>
+              <div className="text-center py-12 text-[#999999] font-[Sora]">Loading team members...</div>
             ) : team.length === 0 ? (
               <div className="text-center py-12">
-                <Users className="w-16 h-16 mx-auto text-slate-600 mb-4" />
-                <p className="text-slate-400">
+                <Users className="w-10 h-10 mx-auto text-[#E5E5E5] mb-3" />
+                <p className="text-[#999999] font-[Sora] text-sm">
                   {search ? 'No teammates match your search' : 'No teammates found in your organization'}
                 </p>
               </div>
@@ -438,19 +405,19 @@ export default function Team() {
         )}
 
         {activeTab === 'messages' && (
-          <div className="bg-slate-800/30 border border-slate-700 rounded-xl overflow-hidden h-[calc(100vh-220px)]">
+          <div className="border border-[#E5E5E5] bg-white overflow-hidden h-[calc(100vh-260px)]">
             <div className="flex h-full">
               {/* Conversations List */}
-              <div className={`w-full lg:w-80 border-r border-slate-700 flex flex-col ${selectedUser ? 'hidden lg:flex' : ''}`}>
-                <div className="p-4 border-b border-slate-700">
-                  <h2 className="font-semibold text-white">Conversations</h2>
+              <div className={`w-full lg:w-72 border-r border-[#E5E5E5] flex flex-col ${selectedUser ? 'hidden lg:flex' : ''}`}>
+                <div className="px-5 py-4 border-b border-[#E5E5E5]">
+                  <h2 className="text-xs font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider">Conversations</h2>
                 </div>
-                <div className="flex-1 overflow-y-auto p-2 space-y-2">
+                <div className="flex-1 overflow-y-auto">
                   {conversations.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400">
-                      <MessageSquare className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                      <p>No conversations yet</p>
-                      <p className="text-sm mt-1">Start by messaging a teammate!</p>
+                    <div className="text-center py-8 text-[#999999]">
+                      <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-30" />
+                      <p className="font-[Sora] text-sm">No conversations yet</p>
+                      <p className="text-xs font-[Sora] mt-1">Start by messaging a teammate!</p>
                     </div>
                   ) : (
                     conversations.map((conv) => (
@@ -474,10 +441,10 @@ export default function Team() {
                     currentUserId={currentUser?.id}
                   />
                 ) : (
-                  <div className="flex-1 flex items-center justify-center text-slate-400">
+                  <div className="flex-1 flex items-center justify-center text-[#999999]">
                     <div className="text-center">
-                      <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                      <p>Select a conversation to start messaging</p>
+                      <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                      <p className="font-[Sora] text-sm">Select a conversation to start messaging</p>
                     </div>
                   </div>
                 )}
@@ -485,7 +452,7 @@ export default function Team() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

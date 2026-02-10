@@ -1,6 +1,6 @@
 .env
 *.pdf
-
+*.md
 *.erd
 *.tldr
 *.pyc

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Flame, Mail, Lock, User, AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Check } from 'lucide-react';
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -29,93 +29,128 @@ export default function Register() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-500/20 rounded-full mb-4">
-            <Flame className="w-8 h-8 text-orange-500" />
-          </div>
-          <h1 className="text-3xl font-bold text-white">FireWatch</h1>
-          <p className="text-slate-400 mt-2">Join the incident response team</p>
-        </div>
+  const features = [
+    'Real-time incident alerts',
+    'Team collaboration & messaging',
+    'Gamified response tracking',
+  ];
 
-        <div className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-2xl p-8">
-          <h2 className="text-xl font-semibold text-white mb-6">Create your account</h2>
+  return (
+    <div className="min-h-screen flex">
+      {/* Left Brand Panel */}
+      <div className="hidden lg:flex lg:w-1/2 bg-black flex-col justify-between p-12">
+        <div>
+          <Link to="/" className="flex items-center gap-3 mb-16">
+            <div className="w-10 h-10 bg-[#DC2626] flex items-center justify-center">
+              <span className="text-white font-bold text-xl font-[Sora]">F</span>
+            </div>
+            <span className="text-xl font-semibold text-white font-[Sora]">FireWatch</span>
+          </Link>
+          <h2 className="text-4xl font-bold text-white font-[Sora] leading-tight tracking-[-2px] mb-6">
+            Join the
+            <br />
+            Response Team
+          </h2>
+          <div className="space-y-4 mt-10">
+            {features.map((feature) => (
+              <div key={feature} className="flex items-center gap-3">
+                <div className="w-5 h-5 bg-[#DC2626] flex items-center justify-center">
+                  <Check className="w-3 h-3 text-white" />
+                </div>
+                <span className="text-[#999999] font-[Sora] text-sm">{feature}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="text-[10px] text-[#666666] font-['IBM_Plex_Mono'] uppercase tracking-wider">
+          Enterprise Incident Response
+        </p>
+      </div>
+
+      {/* Right Form Panel */}
+      <div className="flex-1 bg-white flex items-center justify-center p-8">
+        <div className="w-full max-w-sm">
+          {/* Mobile logo */}
+          <Link to="/" className="lg:hidden flex items-center gap-2 mb-10">
+            <div className="w-8 h-8 bg-[#DC2626] flex items-center justify-center">
+              <span className="text-white font-bold text-base font-[Sora]">F</span>
+            </div>
+            <span className="text-lg font-semibold text-black font-[Sora]">FireWatch</span>
+          </Link>
+
+          <h1 className="text-2xl font-bold text-black font-[Sora] tracking-[-1px] mb-1">Create Account</h1>
+          <p className="text-sm text-[#999999] font-[Sora] mb-8">Set up your incident response profile</p>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/50 rounded-lg flex items-center gap-2 text-red-400">
-              <AlertCircle className="w-5 h-5" />
+            <div className="mb-6 p-3 bg-[#FEF2F2] border border-[#FECACA] flex items-center gap-2 text-[#DC2626] text-sm font-[Sora]">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-4 p-3 bg-green-500/10 border border-green-500/50 rounded-lg flex items-center gap-2 text-green-400">
-              <CheckCircle className="w-5 h-5" />
+            <div className="mb-6 p-3 bg-[#F0FDF4] border border-[#BBF7D0] flex items-center gap-2 text-[#16A34A] text-sm font-[Sora]">
+              <CheckCircle className="w-4 h-4 shrink-0" />
               Account created! Redirecting to login...
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Username</label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-3 px-10 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
-                  placeholder="johndoe"
-                  required
-                />
-              </div>
+              <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">
+                Username
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full border border-[#E5E5E5] py-3 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black transition-colors bg-white"
+                placeholder="johndoe"
+                required
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-3 px-10 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
-                  placeholder="john@company.com"
-                  required
-                />
-              </div>
+              <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full border border-[#E5E5E5] py-3 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black transition-colors bg-white"
+                placeholder="john@company.com"
+                required
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-slate-600 rounded-lg py-3 px-10 text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
-                  placeholder="••••••••"
-                  required
-                  minLength={6}
-                />
-              </div>
+              <label className="block text-[10px] font-medium text-[#999999] font-['IBM_Plex_Mono'] uppercase tracking-wider mb-2">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full border border-[#E5E5E5] py-3 px-4 text-black font-[Sora] text-sm placeholder-[#CCCCCC] focus:outline-none focus:border-black transition-colors bg-white"
+                placeholder="••••••••"
+                required
+                minLength={6}
+              />
             </div>
 
             <button
               type="submit"
               disabled={loading || success}
-              className="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-orange-500/50 text-white font-semibold py-3 rounded-lg transition-colors"
+              className="w-full bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-50 text-white font-semibold py-3 font-[Sora] text-sm transition-colors"
             >
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-slate-400">
+          <p className="mt-8 text-center text-sm text-[#999999] font-[Sora]">
             Already have an account?{' '}
-            <Link to="/login" className="text-orange-500 hover:text-orange-400">
+            <Link to="/login" className="text-[#DC2626] hover:text-[#B91C1C] font-medium">
               Sign in
             </Link>
           </p>
